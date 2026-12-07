@@ -1,0 +1,15 @@
+Encoding: UTF-8
+Package: MLAT
+Version: 0.1.0
+Date: 2026-12-07
+Title: Multilateration
+Authors@R: c(person(c("Christen","H."),"Fleming",email="Christen.Fleming@ucf.edu",role=c("aut","cre")),
+             person(c("Majaliwa","M."),"Masolele",role="aut"))
+Depends: R (>= 4.5.3)
+Imports:  MASS
+Description: Functions for estimating animal locations to UHF and VHF telemetry data.
+License: GPL-3
+VignetteBuilder: knitr
+NeedsCompilation: no
+
+

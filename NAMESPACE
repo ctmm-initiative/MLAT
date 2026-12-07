@@ -1,0 +1,7 @@
+importFrom("MASS", ginv)
+importFrom("stats", "fitted", "model.frame")
+
+
+export(Multilaterize)
+S3method(Multilaterize,data.frame)
+export(RSSI.parameters)

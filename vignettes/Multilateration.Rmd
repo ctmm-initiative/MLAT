@@ -1,0 +1,97 @@
+---
+title: "Multilateration"
+author: "Majaliwa M. Masolele and Christen H. Fleming"
+date: "`r Sys.Date()`"
+output:
+  rmarkdown::html_vignette: default
+  markdown::html_vignette: default
+---
+This vignette details how to fit gamma-GLM to UHF and VHF calibration data to establish a relationship between square distances and the integer RSSI values, and subsequently estimate animal location using **multilaterize** function in  **MLAT** package.
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+## Load package and data
+```{r,warning=FALSE, message=FALSE}
+# import package
+library(MLAT) 
+library(brms)
+library(tidyverse)
+
+# import the data
+data("UHF_Node") 
+data("UHF_tracking") 
+data("UHF")
+```
+
+
+## Fitting gamma-GLM 
+The smoothing parameters shown in this example produce a monotonic relationship between RSSI and expected squared distance. Other values may be appropriate for larger calibration datasets provided the fitted relationship remains monotonic.
+```{r, message=FALSE,warning=FALSE}
+
+# Add square distance 
+UHF$Dist_sq<-UHF$Distance^2
+
+# In general, you should follow the guidelines given by brms package to ensure convergence. 
+M1<-brm(bf(Dist_sq~s(RSSI,k=3,sp=1000,m=1),
+shape~RSSI),family=brmsfamily(family="Gamma",   link="log",link_shape="log"),
+chains=4,iter=4000,warmup=1000,thin=1,
+control = list(adapt_delta = 0.99,max_treedepth=25,stepsize=0.01),data=UHF)
+
+```
+
+## Get *shape* and *rate* parameters across a range of RSSI observation from a fitted model using **RSSI.parameters** function from MLAT package
+
+```{r}
+Paramdf<-RSSI.parameters(M1)
+```
+
+## Estimate location using multilaterize function
+We assume that there is multiple observation across different timestamp and there is a unique ID **Uid** for each signal strength of the tag recorded by multiple receivers at the same time. 
+```{r}
+# Single detection from multiple receiver at the same time
+Obs<-UHF_tracking|> filter(Uid==1)
+Results<-Multilaterize(Tracking=Obs,Node=UHF_Node, RSSIpar=Paramdf)
+```
+
+## Plotting
+```{r, fig.height=5,fig.width=5,crop=TRUE}
+
+Level<-qchisq(0.95,df=2)
+
+## Covariance matrix
+COV_mat<-matrix(c(Results$COV.xx,Results$COV.xy,
+        Results$COV.yx,Results$COV.yy),ncol=2,byrow=TRUE)
+
+plot(UHF_Node$UTM.x,UHF_Node$UTM.y,col="black",pch=19,
+     xlab="Easting",ylab="Northing",asp=1,cex=0.4)
+
+lines(ellipse::ellipse(COV_mat*Level,
+  centre = c(Results$UTM.x, Results$UTM.y)),
+      col="red",type="l",lty=2,cex=1.2)
+
+
+points(Results$UTM.x,Results$UTM.y,col="blue",pch=16)
+
+legend("topleft",
+  legend=c("Receiver location","Estimated location",
+   "95% confidence\n ellipse"),
+  col = c("black","blue","red"),
+  pch =c(19,16,NA),lty=c(NA,NA,2))
+
+```
+
+
+
+## Estimating animal locations across different timestamp
+```{r}
+library(foreach)
+
+df <- foreach(i = unique(UHF_tracking$Uid), .combine = rbind) %do% {
+  Obs <- UHF_tracking %>%
+    filter(Uid == i)
+
+  Multilaterize(Tracking=Obs,Node=UHF_Node, RSSIpar=Paramdf)
+}
+```
+
