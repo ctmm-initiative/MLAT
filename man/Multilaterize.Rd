@@ -35,7 +35,7 @@ Multilaterize(Tracking,Node, RSSIpar,debias=FALSE, Start = NULL, precision = 1/2
  
  \item{RSSIpar}{
   A data frame containing a range of RSSI measurements and the corresponding Gamma
-  distribution parameters. The data frame is generated using \code{RSSI_parameters} function 
+  distribution parameters. The data frame is generated using \code{RSSI.parameters} function 
   and contain the following columns:
 
   \describe{
