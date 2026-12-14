@@ -22,18 +22,21 @@ Multilaterize.data.frame<-function(Tracking,Node,RSSIpar,debias=FALSE,Start=NULL
     stop(" 'RSSIpar' must be a data.frame objects")
   }
   
+  ## Check required columns for tracking data
   required_cols <- c("node.ID","tag.ID","tag_rssi","timestamp")
   missing_cols <- required_cols[!required_cols %in% names(Tracking)]
   if (length(missing_cols) > 0) {
     stop("Missing required columns for 'data': ", paste(missing_cols, collapse = ", "))
   }
   
+  ## Check required columns for Node location data
   required_cols <- c("UTM.x", "UTM.y", "node.ID", "start_date","end_date")
   missing_cols <- required_cols[!required_cols %in% names(Node)]
   if (length(missing_cols) > 0) {
     stop("Missing required columns for 'data': ", paste(missing_cols, collapse = ", "))
   }
   
+  ## Check required columns for the gamma parameters associated with each RSSI
   required_cols <- c("RSSI", "Shape", "Rate")
   missing_cols <- required_cols[!required_cols %in% names(RSSIpar)]
   if (length(missing_cols) > 0) {

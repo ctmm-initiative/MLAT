@@ -1,4 +1,4 @@
-# Generate gamma distribution parameters (shape, scale, and rate) across an RSSI range
+# Generate gamma distribution parameters (shape and rate) across an RSSI range
 
 RSSI.parameters<- function(model,buffer=40) {
   
